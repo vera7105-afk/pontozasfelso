@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Természettudományos nap- felsősök</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --primary-glow: rgba(0, 210, 255, 0.4);
+            --secondary: #3a7bd5;
+            --bg-dark: #0f2027;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-hover: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-muted: #b0c4de;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            overflow-x: hidden;
+        }
+
+        /* Ambient background bubbles */
+        .bubble {
+            position: fixed;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.01));
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.2);
+            animation: float 15s infinite ease-in-out;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bubble:nth-child(1) { width: 300px; height: 300px; left: -100px; top: -100px; animation-duration: 20s; }
+        .bubble:nth-child(2) { width: 200px; height: 200px; right: -50px; bottom: -50px; animation-duration: 18s; animation-delay: -5s; }
+        .bubble:nth-child(3) { width: 150px; height: 150px; right: 20%; top: 10%; animation-duration: 15s; animation-delay: -2s; }
+        .bubble:nth-child(4) { width: 250px; height: 250px; left: 15%; bottom: 15%; animation-duration: 22s; animation-delay: -10s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-40px) scale(1.05); }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1300px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2rem 3rem;
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+            z-index: 1;
+            position: relative;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin: 0;
+            background: linear-gradient(to right, #00d2ff, #3a7bd5, #00d2ff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 5s linear infinite;
+            text-shadow: 0 0 40px rgba(0, 210, 255, 0.3);
+            letter-spacing: 1px;
+            flex-grow: 1;
+        }
+
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .scoreboard-wrapper {
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 2px 6px; /* slightly tighter spacing */
+            table-layout: fixed; /* Ensures 4 teams have exactly equal width columns */
+        }
+
+        th, td {
+            padding: 1rem 0.5rem; /* reduced horizontal padding to fit better */
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        th {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        th:first-child {
+            width: 32%; /* Allocate 32% for the task names */
+        }
+        th:not(:first-child) {
+            width: 17%; /* Allocate 17% for each of the 4 teams */
+        }
+
+        th:first-child, td:first-child {
+            text-align: left;
+            font-weight: 400;
+            font-size: 1.05rem;
+            padding-left: 1rem;
+        }
+
+        tbody tr {
+            background: rgba(255, 255, 255, 0.02);
+            transition: all 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: var(--glass-hover);
+            transform: scale(1.01);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        td:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+        td:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+
+        .emoji-icon {
+            display: inline-block;
+            width: 25px;
+            text-align: center;
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            max-width: 80px;
+            margin: 0 auto;
+            display: block;
+            padding: 0.5rem;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        input[type="number"]:hover {
+            background: rgba(0, 0, 0, 0.5);
+            transform: translateY(-2px);
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow), inset 0 2px 4px rgba(0,0,0,0.3);
+            background: rgba(0, 0, 0, 0.6);
+            transform: translateY(-2px) scale(1.05);
+        }
+
+        /* Hide Number Arrows */
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button {
+            -webkit-appearance: none; margin: 0;
+        }
+        input[type=number] { -moz-appearance: textfield; }
+
+        .team-name {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-align: center;
+            cursor: pointer;
+            border-bottom: 2px dashed rgba(0, 210, 255, 0.3);
+            padding-bottom: 5px;
+            transition: all 0.3s;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .team-name:focus {
+            outline: none;
+            border-bottom: 2px solid var(--primary);
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+        }
+
+        /* Fixed the sliding footer by removing position absolute/relative from tr */
+        .total-row td {
+            font-size: 2rem;
+            font-weight: 800;
+            padding-top: 1.5rem;
+            color: #ffffff;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .total-row td:first-child {
+            color: var(--text-muted);
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .rank-row td {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding-bottom: 1rem;
+            height: 60px;
+        }
+
+        .rank {
+            transition: all 0.4s ease;
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: transparent;
+        }
+
+        .rank.first-place {
+            color: #111;
+            background: linear-gradient(135deg, #FFD700, #FDB931);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+            transform: scale(1.1);
+            font-weight: 800;
+        }
+        .rank.second-place {
+            color: #111;
+            background: linear-gradient(135deg, #E0E0E0, #9E9E9E);
+            box-shadow: 0 0 15px rgba(224, 224, 224, 0.5);
+        }
+        .rank.third-place {
+            color: #111;
+            background: linear-gradient(135deg, #CD7F32, #A0522D);
+            box-shadow: 0 0 15px rgba(205, 127, 50, 0.5);
+        }
+
+        /* Success toast notification for saving */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 210, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 210, 255, 0.5);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            opacity: 0;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* --- PRINT STYLES --- */
+        @media print {
+            body {
+                background: white;
+                color: black;
+                padding: 0;
+            }
+            .bubble, .btn {
+                display: none !important;
+            }
+            .container {
+                max-width: 100%;
+                width: 100%;
+                background: white;
+                border: none;
+                box-shadow: none;
+                padding: 0;
+                backdrop-filter: none;
+            }
+            h1 {
+                background: none;
+                color: black;
+                text-shadow: none;
+                -webkit-text-fill-color: black;
+                font-size: 24pt;
+                margin-bottom: 20pt;
+            }
+            /* Reset inputs for print */
+            input[type="number"], .team-name {
+                background: transparent !important;
+                color: black !important;
+                border: none !important;
+                box-shadow: none !important;
+                text-shadow: none !important;
+                font-size: 14pt;
+            }
+            .team-name {
+                border-bottom: 1px solid black !important;
+                border-radius: 0;
+            }
+            th, td {
+                border-bottom: 1px solid #ddd;
+                padding: 8pt 4pt;
+                color: black !important;
+            }
+            th {
+                color: black !important;
+            }
+            tbody tr, tbody tr:hover {
+                background: transparent !important;
+                box-shadow: none !important;
+                transform: none !important;
+            }
+            .rank.first-place, .rank.second-place, .rank.third-place {
+                background: none !important;
+                color: black !important;
+                box-shadow: none !important;
+                text-shadow: none !important;
+                font-weight: bold;
+                border: 1px solid black;
+                transform: none !important;
+            }
+            .total-row td, .total-row td:first-child {
+                color: black !important;
+                border-top: 2px solid black;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .container { padding: 1.5rem; border-radius: 16px; }
+            .header-container { flex-direction: column; gap: 15px; }
+            h1 { font-size: 1.8rem; }
+            th, td { padding: 0.5rem 0.2rem; }
+            input[type="number"] { max-width: 60px; font-size: 1.1rem; padding: 0.3rem;}
+            .team-name { font-size: 1rem; }
+            td:first-child, th:first-child { font-size: 0.95rem; }
+            .total-row td { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+
+    <div class="container">
+        <div class="header-container">
+            <button class="btn" onclick="clearData()" title="Adatok törlése" style="background: rgba(255, 50, 50, 0.2); border-color: rgba(255, 50, 50, 0.4);">
+                🗑️ Új verseny
+            </button>
+            <h1>Természettudományos nap- felsősök</h1>
+            <button class="btn" onclick="window.print()" title="Oldal nyomtatása">
+                🖨️ Nyomtatás
+            </button>
+        </div>
+        
+        <div class="scoreboard-wrapper">
+            <table class="scoreboard">
+                <thead>
+                    <tr>
+                        <th>Feladatok / Állomások</th>
+                        <th><input type="text" class="team-name" data-name="1" value="1. Csapat"></th>
+                        <th><input type="text" class="team-name" data-name="2" value="2. Csapat"></th>
+                        <th><input type="text" class="team-name" data-name="3" value="3. Csapat"></th>
+                        <th><input type="text" class="team-name" data-name="4" value="4. Csapat"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Row 1 -->
+                    <tr>
+                        <td><span class="emoji-icon">👤</span>1. Ki vagyok én?</td>
+                        <td><input type="number" data-team="1" data-task="1" placeholder="0"></td>
+                        <td><input type="number" data-team="2" data-task="1" placeholder="0"></td>
+                        <td><input type="number" data-team="3" data-task="1" placeholder="0"></td>
+                        <td><input type="number" data-team="4" data-task="1" placeholder="0"></td>
+                    </tr>
+                    <!-- Row 2 -->
+                    <tr>
+                        <td><span class="emoji-icon">🧮</span>2. Rejtvény / Állati matek</td>
+                        <td><input type="number" data-team="1" data-task="2" placeholder="0"></td>
+                        <td><input type="number" data-team="2" data-task="2" placeholder="0"></td>
+                        <td><input type="number" data-team="3" data-task="2" placeholder="0"></td>
+                        <td><input type="number" data-team="4" data-task="2" placeholder="0"></td>
+                    </tr>
+                    <!-- Row 3 -->
+                    <tr>
+                        <td><span class="emoji-icon">🗺️</span>3. Otthonunk / Mo. puzzle</td>
+                        <td><input type="number" data-team="1" data-task="3" placeholder="0"></td>
+                        <td><input type="number" data-team="2" data-task="3" placeholder="0"></td>
+                        <td><input type="number" data-team="3" data-task="3" placeholder="0"></td>
+                        <td><input type="number" data-team="4" data-task="3" placeholder="0"></td>
+                    </tr>
+                    <!-- Row 4 -->
+                    <tr>
+                        <td><span class="emoji-icon">🦉</span>4. Madaras memória / kvíz</td>
+                        <td><input type="number" data-team="1" data-task="4" placeholder="0"></td>
+                        <td><input type="number" data-team="2" data-task="4" placeholder="0"></td>
+                        <td><input type="number" data-team="3" data-task="4" placeholder="0"></td>
+                        <td><input type="number" data-team="4" data-task="4" placeholder="0"></td>
+                    </tr>
+                    <!-- Row 5 -->
+                    <tr>
+                        <td><span class="emoji-icon">🔬</span>5. Fizikai kísérlet</td>
+                        <td><input type="number" data-team="1" data-task="5" placeholder="0"></td>
+                        <td><input type="number" data-team="2" data-task="5" placeholder="0"></td>
+                        <td><input type="number" data-team="3" data-task="5" placeholder="0"></td>
+                        <td><input type="number" data-team="4" data-task="5" placeholder="0"></td>
+                    </tr>
+                    <!-- Row 6 -->
+                    <tr>
+                        <td><span class="emoji-icon">📱</span>6. Kahoot kvíz</td>
+                        <td><input type="number" data-team="1" data-task="6" placeholder="0"></td>
+                        <td><input type="number" data-team="2" data-task="6" placeholder="0"></td>
+                        <td><input type="number" data-team="3" data-task="6" placeholder="0"></td>
+                        <td><input type="number" data-team="4" data-task="6" placeholder="0"></td>
+                    </tr>
+                    <!-- Row 7 -->
+                    <tr>
+                        <td><span class="emoji-icon">🤩</span>7. Tudtok emojiül?</td>
+                        <td><input type="number" data-team="1" data-task="7" placeholder="0"></td>
+                        <td><input type="number" data-team="2" data-task="7" placeholder="0"></td>
+                        <td><input type="number" data-team="3" data-task="7" placeholder="0"></td>
+                        <td><input type="number" data-team="4" data-task="7" placeholder="0"></td>
+                    </tr>
+                    <!-- Row 8 -->
+                    <tr>
+                        <td><span class="emoji-icon">🐾</span>8. Állati nyomok / Madárkvíz</td>
+                        <td><input type="number" data-team="1" data-task="8" placeholder="0"></td>
+                        <td><input type="number" data-team="2" data-task="8" placeholder="0"></td>
+                        <td><input type="number" data-team="3" data-task="8" placeholder="0"></td>
+                        <td><input type="number" data-team="4" data-task="8" placeholder="0"></td>
+                    </tr>
+                    <!-- Row 9 -->
+                    <tr>
+                        <td><span class="emoji-icon">🌳</span>9. Fa magasságának megh.</td>
+                        <td><input type="number" data-team="1" data-task="9" placeholder="0"></td>
+                        <td><input type="number" data-team="2" data-task="9" placeholder="0"></td>
+                        <td><input type="number" data-team="3" data-task="9" placeholder="0"></td>
+                        <td><input type="number" data-team="4" data-task="9" placeholder="0"></td>
+                    </tr>
+                    <!-- Row 10 -->
+                    <tr>
+                        <td><span class="emoji-icon">🏃</span>10. Akadálypálya</td>
+                        <td><input type="number" data-team="1" data-task="10" placeholder="0"></td>
+                        <td><input type="number" data-team="2" data-task="10" placeholder="0"></td>
+                        <td><input type="number" data-team="3" data-task="10" placeholder="0"></td>
+                        <td><input type="number" data-team="4" data-task="10" placeholder="0"></td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr class="total-row">
+                        <td>Összesítés</td>
+                        <td id="total-1">0</td>
+                        <td id="total-2">0</td>
+                        <td id="total-3">0</td>
+                        <td id="total-4">0</td>
+                    </tr>
+                    <tr class="rank-row">
+                        <td>Helyezés</td>
+                        <td><span class="rank" id="rank-1">-</span></td>
+                        <td><span class="rank" id="rank-2">-</span></td>
+                        <td><span class="rank" id="rank-3">-</span></td>
+                        <td><span class="rank" id="rank-4">-</span></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+    
+    <div class="toast" id="toastMessage">✓ Adatok mentve</div>
+
+    <script>
+        const STORAGE_KEY = 'termeszettudomanyos_eredmenyek_4csapat';
+        
+        // Show success notification when saving
+        let toastTimeout;
+        function showToast() {
+            const toast = document.getElementById('toastMessage');
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // Save to LocalStorage
+        function saveData() {
+            const data = { scores: {}, teamNames: {} };
+            
+            // Save team names
+            document.querySelectorAll('.team-name').forEach(input => {
+                data.teamNames[input.dataset.name] = input.value;
+            });
+            
+            // Save scores
+            document.querySelectorAll('tbody input[type="number"]').forEach(input => {
+                const team = input.dataset.team;
+                const task = input.dataset.task;
+                if (!data.scores[team]) data.scores[team] = {};
+                data.scores[team][task] = input.value;
+            });
+            
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            showToast(); // Optional: show tiny generic feedback
+        }
+
+        // Load from LocalStorage
+        function loadData() {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                
+                // Load names
+                if (data.teamNames) {
+                    document.querySelectorAll('.team-name').forEach(input => {
+                        const savedName = data.teamNames[input.dataset.name];
+                        if(savedName) input.value = savedName;
+                    });
+                }
+                
+                // Load scores
+                if (data.scores) {
+                    document.querySelectorAll('tbody input[type="number"]').forEach(input => {
+                        const team = input.dataset.team;
+                        const task = input.dataset.task;
+                        if(data.scores[team] && data.scores[team][task]) {
+                            input.value = data.scores[team][task];
+                        }
+                    });
+                }
+            }
+        }
+        
+        // Clear all data
+        function clearData() {
+            if(confirm("Biztosan törölni szeretnéd az összes pontszámot és nevet? Ezt nem lehet visszavonni.")) {
+                localStorage.removeItem(STORAGE_KEY);
+                
+                // Reset inputs
+                document.querySelectorAll('tbody input[type="number"]').forEach(input => input.value = '');
+                document.querySelectorAll('.team-name').forEach((input, index) => input.value = (index + 1) + '. Csapat');
+                
+                updateScores();
+            }
+        }
+
+        function updateScores() {
+            const numTeams = 4;
+            const totals = Array(numTeams).fill(0);
+            
+            // Calculate totals
+            const inputs = document.querySelectorAll('tbody input[type="number"]');
+            inputs.forEach(input => {
+                const teamIndex = parseInt(input.dataset.team);
+                const value = parseInt(input.value) || 0;
+                totals[teamIndex - 1] += value;
+            });
+            
+            // Update total display with slight animation
+            totals.forEach((total, index) => {
+                const totalEl = document.getElementById(`total-${index + 1}`);
+                if(totalEl.textContent !== total.toString()) {
+                    totalEl.textContent = total;
+                    totalEl.style.transform = 'scale(1.3)';
+                    totalEl.style.color = '#00d2ff';
+                    totalEl.style.textShadow = '0 0 15px rgba(0, 210, 255, 0.5)';
+                    setTimeout(() => {
+                        totalEl.style.transform = 'scale(1)';
+                        totalEl.style.color = '#ffffff';
+                        totalEl.style.textShadow = 'none';
+                    }, 300);
+                }
+            });
+            
+            // Update ranks (Standard Competition Ranking)
+            const isAllZero = totals.every(t => t === 0);
+            
+            totals.forEach((total, index) => {
+                const rankEl = document.getElementById(`rank-${index + 1}`);
+                
+                // Clear existing rank classes
+                rankEl.className = 'rank';
+                
+                if (isAllZero) {
+                    rankEl.textContent = "-";
+                    return;
+                }
+                
+                // standard ranking
+                const rank = totals.filter(t => t > total).length + 1;
+                rankEl.textContent = rank + ". hely";
+                
+                // Add styling for top 3
+                if (rank === 1) rankEl.classList.add('first-place');
+                else if (rank === 2) rankEl.classList.add('second-place');
+                else if (rank === 3) rankEl.classList.add('third-place');
+            });
+        }
+
+        // Initialize
+        loadData();
+        updateScores();
+
+        // Add event listeners for all changes
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('input', () => {
+                updateScores();
+                saveData();
+            });
+            // Select all text on click for easier editing
+            input.addEventListener('focus', function() {
+                this.select();
+            });
+        });
+        
+        document.querySelectorAll('.team-name').forEach(input => {
+            input.addEventListener('input', saveData);
+            input.addEventListener('focus', function() {
+                this.select();
+            });
+        });
+    </script>
+</body>
+</html>
